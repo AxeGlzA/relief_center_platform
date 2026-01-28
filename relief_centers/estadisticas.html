@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Estadísticas de Centros de Acopio</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        .top-bar {
+            background-color: #0C231E;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .logo-container img {
+            height: 40px;
+        }
+
+        .auth-links {
+            color: white;
+        }
+
+        .main-header {
+            background-color: #13322B;
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .centers-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .center-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            border: 1px solid #ddd;
+            overflow: hidden;
+        }
+
+        .center-card h3 {
+            color: #13322B;
+            margin-top: 0;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #13322B;
+            padding-bottom: 0.5rem;
+        }
+
+        .center-info {
+            margin: 0.5rem 0;
+        }
+
+        .center-info strong {
+            color: #13322B;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 1rem;
+        }
+
+        .donation-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        .donation-table th,
+        .donation-table td {
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .donation-table th {
+            background-color: #f2f2f2;
+        }
+
+        footer {
+            background: #0C231E;
+            color: white;
+            text-align: center;
+            padding: 1rem;
+            position: relative;
+            bottom: 0;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+<div class="top-bar">
+    <div class="logo-container">
+        <img src="https://framework-gb.cdn.gob.mx/gobmx/img/logo_blanco.svg" alt="Logo Gobierno" class="gobierno-logo">
+    </div>
+    <div class="auth-links">
+        <a href="#" onclick="window.location.href='proyecto.html'" style="color: white; text-decoration: none;">Volver al Inicio</a>
+    </div>
+</div>
+
+<div class="main-header">
+    <h1>Estadísticas de Centros de Acopio</h1>
+</div>
+
+<div class="centers-container" id="centers-container">
+    <!-- Contenido cargado dinámicamente -->
+</div>
+
+<footer>
+    © 2024 Sistema Nacional de Centros de Acopio | Gobierno de México
+</footer>
+
+<script>
+    // Cargar estadísticas de los centros
+    async function loadStatistics() {
+        try {
+            const response = await fetch('obtener_estadisticas.php');
+            const data = await response.json();
+
+            if (data.success) {
+                const container = document.getElementById('centers-container');
+                
+                data.centros.forEach(centro => {
+                    // Crear una tarjeta para cada centro
+                    const card = document.createElement('div');
+                    card.className = 'center-card';
+                    card.innerHTML = `
+                        <h3>${centro.centro_nom}</h3>
+                        <div class="center-info"><strong>Ubicación:</strong> ${centro.centro_ubi}</div>
+                        <div class="center-info"><strong>Total de Donaciones:</strong> ${centro.total_donaciones}</div>
+                        <div class="table-container">
+                            <table class="donation-table">
+                                <thead>
+                                    <tr>
+                                        <th>Donante</th>
+                                        <th>Tipo de Recurso</th>
+                                        <th>Cantidad Inicial</th>
+                                        <th>Cantidad Actual</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${centro.donaciones.map(donacion => `
+                                        <tr>
+                                            <td>${donacion.donante_nom}</td>
+                                            <td>${donacion.recurso_tipo}</td>
+                                            <td>${donacion.recurso_cant_ini}</td>
+                                            <td>${donacion.recurso_cant_act}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            } else {
+                console.error('Error al cargar las estadísticas:', data.message);
+            }
+        } catch (error) {
+            console.error('Error al cargar los datos:', error);
+        }
+    }
+
+    // Cargar estadísticas al cargar la página
+    document.addEventListener('DOMContentLoaded', loadStatistics);
+</script>
+</body>
+</html>
