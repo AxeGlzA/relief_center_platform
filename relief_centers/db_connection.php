@@ -3,7 +3,7 @@
 $host = 'localhost';     // Cambia esto si tu base de datos está en otro host
 $dbname = 'centro_acopio'; // Nombre de tu base de datos
 $user = 'postgres';      // Usuario de PostgreSQL
-$password = 'Amoamifamilia1'; // Contraseña de PostgreSQL
+$password = ''; // Contraseña de PostgreSQL
 
 // Crear la conexión
 try {
@@ -15,4 +15,5 @@ try {
     die("Error al conectar a PostgreSQL: " . $e->getMessage());
 }
 ?>
+
 
